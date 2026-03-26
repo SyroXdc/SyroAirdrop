@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Shinobi Airdrop Manager - Naruto Shippuden</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      color: #f0ede8;
+    }
+
+    /* naruto shippuden theme accents */
+    .theme-akatsuki {
+      --primary: #e25822;
+      --primary-dark: #b33b12;
+      --secondary: #f5c542;
+      --glow: rgba(226, 88, 34, 0.4);
+      --card-bg: rgba(15, 20, 28, 0.85);
+      --border-glow: 1px solid rgba(226, 88, 34, 0.5);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      backdrop-filter: blur(2px);
+    }
+
+    /* header area with naruto vibe */
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffb347, #ff7e05, #e25822);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 12px rgba(226,88,34,0.5);
+      letter-spacing: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero h1 i {
+      background: none;
+      color: #f5c542;
+      text-shadow: 0 0 5px #e25822;
+      font-size: 2.4rem;
+    }
+
+    .sub {
+      color: #c0bcb0;
+      margin-top: 10px;
+      font-weight: 400;
+      border-bottom: 1px dashed #e2582266;
+      display: inline-block;
+      padding-bottom: 6px;
+    }
+
+    /* stats card */
+    .stats-grid {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(10, 14, 23, 0.75);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 1rem 1.8rem;
+      border: var(--border-glow);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      flex: 1;
+      min-width: 150px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .stat-card i {
+      font-size: 1.8rem;
+      color: var(--secondary);
+      margin-right: 8px;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffae5a;
+    }
+
+    /* form section */
+    .card-form {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(226, 88, 34, 0.4);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    }
+
+    .form-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      border-left: 5px solid #e25822;
+      padding-left: 15px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-group {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      color: #f5c542;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0e121c;
+      border: 1px solid #3a2e28;
+      border-radius: 20px;
+      padding: 10px 16px;
+      color: #f0ede8;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #e25822;
+      box-shadow: 0 0 6px var(--glow);
+    }
+
+    button {
+      background: linear-gradient(95deg, #e25822, #b84215);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      transform: scale(0.97);
+      background: linear-gradient(95deg, #c44919, #9c350f);
+      box-shadow: 0 0 12px rgba(226,88,34,0.7);
+    }
+
+    /* table style */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 1.5rem;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(226,88,34,0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #0f131eb3;
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #f5c542;
+      border-bottom: 2px solid #e2582266;
+    }
+
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #2a241f;
+      vertical-align: middle;
+    }
+
+    tr:hover {
+      background: rgba(226, 88, 34, 0.1);
+    }
+
+    .task-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .daily-btn {
+      background: #23272f;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: none;
+      color: #ffd966;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    .daily-btn.completed {
+      background: #1f5437;
+      color: #b9f6ca;
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .daily-btn:active:not(.completed) {
+      transform: scale(0.95);
+    }
+
+    .status {
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 30px;
+      display: inline-block;
+    }
+
+    .status-done {
+      background: #1f5437;
+      color: #b9f6ca;
+    }
+
+    .status-pending {
+      background: #5a3e1f;
+      color: #ffd966;
+    }
+
+    .status-expired {
+      background: #6d2e2e;
+      color: #ffb3b3;
+    }
+
+    .action-icons i {
+      margin: 0 6px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: 0.1s;
+    }
+
+    .fa-trash-alt {
+      color: #e25822;
+    }
+
+    .fa-edit {
+      color: #f5c542;
+    }
+
+    .reset-all {
+      margin-top: 1.5rem;
+      text-align: right;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.7rem;
+      opacity: 0.6;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 1rem; }
+      .hero h1 { font-size: 1.8rem; }
+      th, td { font-size: 0.75rem; padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container theme-akatsuki">
+  <div class="hero">
+    <h1>
+      <i class="fas fa-fist-raised"></i> 
+      Shinobi Airdrop Manager 
+      <i class="fas fa-scroll"></i>
+    </h1>
+    <div class="sub">~ Jiwa Ninja, Kelola Airdrop dengan Disiplin ~</div>
+  </div>
+
+  <div class="stats-grid" id="statsPanel">
+    <div class="stat-card"><i class="fas fa-bolt"></i> Total Airdrop <span class="stat-number" id="totalCount">0</span></div>
+    <div class="stat-card"><i class="fas fa-check-circle"></i> Task Hari Ini <span class="stat-number" id="completedToday">0</span></div>
+    <div class="stat-card"><i class="fas fa-skull"></i> Kadaluarsa (missed) <span class="stat-number" id="expiredCount">0</span></div>
+  </div>
+
+  <!-- Form Tambah Airdrop -->
+  <div class="card-form">
+    <div class="form-title"><i class="fas fa-plus-circle"></i> Daftarkan Airdrop Baru</div>
+    <div class="form-row">
+      <div class="input-group"><label>Nama Airdrop</label><input type="text" id="airdropName" placeholder="ex: Uzumaki Reward"></div>
+      <div class="input-group"><label>Link Join</label><input type="url" id="airdropLink" placeholder="https://..."></div>
+      <div class="input-group"><label>Metode</label><select id="joinMethod"><option value="Email">📧 Email</option><option value="Wallet">🔑 Wallet</option></select></div>
+      <div class="input-group" id="walletAddressGroup" style="display:none;"><label>Wallet Address</label><input type="text" id="walletAddr" placeholder="0x... atau alamat"></div>
+      <div class="input-group"><label>Email (jika metode Email)</label><input type="email" id="emailValue" placeholder="email@domain.com"></div>
+      <button id="addAirdropBtn"><i class="fas fa-save"></i> Tambah Airdrop</button>
+    </div>
+    <div class="form-row" style="margin-top:5px; font-size:12px; color:#c0bcb0;"><i class="fas fa-info-circle"></i> Daily Task akan otomatis reset setiap pergantian hari (berdasarkan sistem tanggal). Kunjungi tombol "✅ Daily Task" setiap hari untuk menjaga streak.</div>
+  </div>
+
+  <!-- Tabel Daftar Airdrop -->
+  <div class="table-wrapper">
+    <table id="airdropTable">
+      <thead>
+        <tr><th>Nama Airdrop</th><th>Link Join</th><th>Metode</th><th>Email / Wallet</th><th>Daily Task</th><th>Status Hari Ini</th><th>Aksi</th></tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="7" style="text-align:center;">Loading data ninja...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="reset-all">
+    <button id="resetAllDailyBtn"><i class="fas fa-sync-alt"></i> Reset All Daily (Manual)</button>
+  </div>
+  <footer>⚡ "Seorang ninja sejati selalu mengecek misi harian!" — themed Naruto Shippuden. Data tersimpan di localstorage.</footer>
+</div>
+
+<script>
+  // ==== Data Model ====
+  let airdrops = []; // setiap objek: { id, name, link, method, emailOrWallet, walletRaw, lastVisitDate, dailyCompleted }
+
+  // Helper: ambil tanggal hari ini dalam format YYYY-MM-DD (timezone lokal)
+  function getTodayKey() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  // reset daily untuk semua airdrop jika lastVisitDate != hari ini -> set dailyCompleted = false & update lastVisitDate
+  // namun kita hanya melakukan reset otomatis saat load dan saat pengecekan interaksi, tetapi agar tidak merusak "belum dikunjungi" konsep:
+  // Konsep: setiap airdrop punya lastVisitDate yang menunjukkan kapan terakhir kali user mengklaim daily task.
+  // Jika lastVisitDate kurang dari hari ini, maka dailyCompleted harus false dan airdrop dianggap "belum mengerjakan daily hari ini".
+  // Setiap kali user klik tombol daily, kita set dailyCompleted = true dan lastVisitDate = hari ini.
+  // Jika user tidak mengunjungi website daily (tidak klik tombol) dan hari berganti, maka daily task direset secara otomatis.
+  // Untuk memastikan tampilan selalu sesuai, kita panggil fungsi refreshDailyReset() sebelum render.
+  
+  function refreshDailyReset() {
+    const today = getTodayKey();
+    let changed = false;
+    for (let drop of airdrops) {
+      // jika lastVisitDate tidak sama dengan today, maka daily task belum dikerjakan hari ini.
+      if (drop.lastVisitDate !== today) {
+        if (drop.dailyCompleted !== false) {
+          drop.dailyCompleted = false;
+          changed = true;
+        }
+      } else {
+        // lastVisitDate hari ini -> dailyCompleted harus true (karena sudah dikunjungi)
+        if (!drop.dailyCompleted) {
+          drop.dailyCompleted = true;
+          changed = true;
+        }
+      }
+    }
+    if (changed) saveToLocal();
+  }
+
+  // hitung status: jika dailyCompleted false dan lastVisitDate != today -> status "Belum (reset)"
+  // namun untuk label user friendly kita pakai: "Belum dikerjakan" dan jika sudah selesai "Sudah claim"
+  // tambahan expired: jika lastVisitDate kurang dari kemarin? aturan: tidak ada batasan expire khusus, namun jika sudah lebih dari 1 hari tidak dikerjakan akan tetap "belum"
+  // tapi kita tambahkan status "Terlewat" jika lastVisitDate < yesterday? agar terlihat lebih naruto : misal jika lebih dari 1 hari tanpa klik -> status "Terlewat ❌"
+  function getDailyStatus(drop) {
+    const today = getTodayKey();
+    if (drop.dailyCompleted && drop.lastVisitDate === today) return { text: "✅ Selesai hari ini", class: "status-done" };
+    // cek jika lastVisitDate kurang dari kemarin (misal tidak dikunjungi 1+ hari)
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yyyy = yesterday.getFullYear();
+    const mm = String(yesterday.getMonth() + 1).padStart(2, '0');
+    const dd = String(yesterday.getDate()).padStart(2, '0');
+    const yesterdayStr = `${yyyy}-${mm}-${dd}`;
+    if (!drop.dailyCompleted && drop.lastVisitDate < yesterdayStr) {
+      return { text: "⚠️ Terlewat (reset)", class: "status-expired" };
+    }
+    if (!drop.dailyCompleted) return { text: "⏳ Belum kerjakan daily", class: "status-pending" };
+    return { text: "🔄 Perlu refresh", class: "status-pending" };
+  }
+
+  // simpan ke localStorage
+  function saveToLocal() {
+    localStorage.setItem('narutoAirdropData', JSON.stringify(airdrops));
+  }
+
+  function loadFromLocal() {
+    const stored = localStorage.getItem('narutoAirdropData');
+    if (stored) {
+      airdrops = JSON.parse(stored);
+      // validasi untuk memastikan properti ada
+      for (let drop of airdrops) {
+        if (drop.lastVisitDate === undefined) drop.lastVisitDate = "2000-01-01";
+        if (drop.dailyCompleted === undefined) drop.dailyCompleted = false;
+        if (drop.walletRaw === undefined) drop.walletRaw = drop.emailOrWallet || "";
+        if (drop.method === undefined) drop.method = "Email";
+        // rapikan emailOrWallet
+        if (drop.method === "Wallet") drop.emailOrWallet = drop.walletRaw || "";
+        else drop.emailOrWallet = drop.emailOrWallet || "";
+      }
+    } else {
+      // data contoh untuk demo
+      airdrops = [
+        { id: Date.now()+1, name: "Rasengan Reward", link: "https://example.com/rasengan", method: "Email", emailOrWallet: "naruto@leaf.com", walletRaw: "", lastVisitDate: getTodayKey(), dailyCompleted: true },
+        { id: Date.now()+2, name: "Sharingan Airdrop", link: "https://example.com/sharingan", method: "Wallet", emailOrWallet: "0xSasukeUchiha77", walletRaw: "0xSasukeUchiha77", lastVisitDate: "2025-01-01", dailyCompleted: false },
+        { id: Date.now()+3, name: "Akatsuki Bonus", link: "https://akatsuki.io/join", method: "Email", emailOrWallet: "itachi@akatsuki.com", walletRaw: "", lastVisitDate: getTodayKey(), dailyCompleted: false }
+      ];
+      saveToLocal();
+    }
+    refreshDailyReset(); // pastikan kondisi hari ini konsisten
+  }
+
+  // render tabel dan update statistik
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    if (!airdrops.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">✨ Belum ada airdrop, tambahkan misi barumu! ✨</td></tr>';
+      updateStats();
+      return;
+    }
+    let html = '';
+    const today = getTodayKey();
+    for (let drop of airds) {
+      const statusObj = getDailyStatus(drop);
+      const isCompletedToday = (drop.dailyCompleted && drop.lastVisitDate === today);
+      // display email atau wallet
+      let displayContact = "";
+      if (drop.method === "Email") displayContact = drop.emailOrWallet || "-";
+      else displayContact = drop.walletRaw || drop.emailOrWallet || "-";
+      const methodIcon = drop.method === "Email" ? "📧" : "🔑";
+      html += `<tr>
+        <td><strong>${escapeHtml(drop.name)}</strong></td>
+        <td><a href="${escapeHtml(drop.link)}" target="_blank" style="color:#f5c542; text-decoration:underline;">${truncate(drop.link, 30)}</a></td>
+        <td>${methodIcon} ${drop.method}</td>
+        <td>${escapeHtml(displayContact)}</td>
+        <td class="task-badge">
+          <button class="daily-btn ${isCompletedToday ? 'completed' : ''}" data-id="${drop.id}">
+            <i class="fas fa-calendar-day"></i> ${isCompletedToday ? "Sudah Claim" : "✅ Daily Task"}
+          </button>
+        </td>
+        <td><span class="status ${statusObj.class}">${statusObj.text}</span></td>
+        <td class="action-icons">
+          <i class="fas fa-edit" data-id="${drop.id}" data-action="edit" title="Edit Airdrop"></i>
+          <i class="fas fa-trash-alt" data-id="${drop.id}" data-action="delete" title="Hapus"></i>
+        </td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+    updateStats();
+
+    // attach event untuk tombol daily dan icons
+    document.querySelectorAll('.daily-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.getAttribute('data-id'));
+        if (btn.classList.contains('completed')) return; // sudah selesai hari ini tidak bisa klik ganda
+        completeDailyTask(id);
+      });
+    });
+    document.querySelectorAll('.action-icons i').forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const id = Number(icon.getAttribute('data-id'));
+        const action = icon.getAttribute('data-action');
+        if (action === 'delete') deleteAirdrop(id);
+        else if (action === 'edit') editAirdrop(id);
+      });
+    });
+  }
+
+  function completeDailyTask(id) {
+    const drop = airdrops.find(d => d.id === id);
+    if (!drop) return;
+    const today = getTodayKey();
+    // Jika sudah completed hari ini, skip
+    if (drop.dailyCompleted && drop.lastVisitDate === today) return;
+    drop.dailyCompleted = true;
+    drop.lastVisitDate = today;
+    saveToLocal();
+    renderTable();
+  }
+
+  function deleteAirdrop(id) {
+    if (confirm("Hapus airdrop ini dari daftar?")) {
+      airdrops = airdrops.filter(d => d.id !== id);
+      saveToLocal();
+      renderTable();
+    }
+  }
+
+  function editAirdrop(id) {
+    const drop = airdrops.find(d => d.id === id);
+    if (!drop) return;
+    const newName = prompt("Edit Nama Airdrop:", drop.name);
+    if (newName !== null && newName.trim() !== "") drop.name = newName.trim();
+    const newLink = prompt("Edit Link Join:", drop.link);
+    if (newLink !== null) drop.link = newLink.trim();
+    const newMethod = prompt("Metode (Email/Wallet):", drop.method);
+    if (newMethod !== null && (newMethod === "Email" || newMethod === "Wallet")) {
+      drop.method = newMethod;
+      if (newMethod === "Email") {
+        const newEmail = prompt("Alamat Email:", drop.emailOrWallet);
+        if (newEmail !== null) drop.emailOrWallet = newEmail;
+        drop.walletRaw = "";
+      } else {
+        const newWallet = prompt("Wallet Address:", drop.walletRaw || drop.emailOrWallet);
+        if (newWallet !== null) {
+          drop.walletRaw = newWallet;
+          drop.emailOrWallet = newWallet;
+        }
+      }
+    } else {
+      if (newMethod !== null) alert("Metode harus Email atau Wallet.");
+    }
+    saveToLocal();
+    renderTable();
+  }
+
+  // add airdrop
+  function addAirdrop() {
+    const name = document.getElementById('airdropName').value.trim();
+    const link = document.getElementById('airdropLink').value.trim();
+    const method = document.getElementById('joinMethod').value;
+    let walletAddr = document.getElementById('walletAddr').value.trim();
+    let emailVal = document.getElementById('emailValue').value.trim();
+    if (!name || !link) {
+      alert("Nama Airdrop dan Link wajib diisi!");
+      return;
+    }
+    if (method === "Wallet" && !walletAddr) {
+      alert("Wallet Address harus diisi untuk metode Wallet!");
+      return;
+    }
+    if (method === "Email" && !emailVal) {
+      alert("Email harus diisi untuk metode Email!");
+      return;
+    }
+    let emailOrWallet = "";
+    let walletRaw = "";
+    if (method === "Email") {
+      emailOrWallet = emailVal;
+      walletRaw = "";
+    } else {
+      emailOrWallet = walletAddr;
+      walletRaw = walletAddr;
+    }
+    const newId = Date.now();
+    const today = getTodayKey();
+    const newDrop = {
+      id: newId,
+      name: name,
+      link: link,
+      method: method,
+      emailOrWallet: emailOrWallet,
+      walletRaw: walletRaw,
+      lastVisitDate: "2000-01-01", // set awal belum pernah daily, agar besok bisa daily
+      dailyCompleted: false
+    };
+    // agar tidak langsung completed, kita set lastVisitDate kemarin atau awal supaya perlu daily task
+    // namun agar user bisa langsung melakukan daily hari ini, kita set lastVisitDate = "2000-01-01" maka akan otomatis pending.
+    airdrops.push(newDrop);
+    saveToLocal();
+    refreshDailyReset();
+    renderTable();
+    // reset form
+    document.getElementById('airdropName').value = '';
+    document.getElementById('airdropLink').value = '';
+    document.getElementById('walletAddr').value = '';
+    document.getElementById('emailValue').value = '';
+    document.getElementById('joinMethod').dispatchEvent(new Event('change'));
+  }
+
+  // reset all daily (manual via tombol)
+  function resetAllDailyManual() {
+    if (confirm("Reset semua Daily Task? Semua status akan direset menjadi belum dikerjakan (lastVisitDate = kemarin)")) {
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yyyy = yesterdayDate.getFullYear();
+      const mm = String(yesterdayDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(yesterdayDate.getDate()).padStart(2, '0');
+      const yesterdayStr = `${yyyy}-${mm}-${dd}`;
+      for (let drop of airdrops) {
+        drop.lastVisitDate = yesterdayStr;
+        drop.dailyCompleted = false;
+      }
+      saveToLocal();
+      refreshDailyReset();
+      renderTable();
+    }
+  }
+
+  function updateStats() {
+    const total = airdrops.length;
+    const today = getTodayKey();
+    const completedToday = airdrops.filter(d => d.dailyCompleted && d.lastVisitDate === today).length;
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yyyy = yesterday.getFullYear();
+    const mm = String(yesterday.getMonth() + 1).padStart(2, '0');
+    const dd = String(yesterday.getDate()).padStart(2, '0');
+    const yesterdayStr = `${yyyy}-${mm}-${dd}`;
+    const expiredCount = airdrops.filter(d => !d.dailyCompleted && d.lastVisitDate < yesterdayStr).length;
+    document.getElementById('totalCount').innerText = total;
+    document.getElementById('completedToday').innerText = completedToday;
+    document.getElementById('expiredCount').innerText = expiredCount;
+  }
+
+  // utility
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+  function truncate(str, len) { if(str.length <= len) return str; return str.substr(0,len-3)+'...'; }
+
+  // event listener show/hide wallet field berdasarkan metode
+  document.getElementById('joinMethod').addEventListener('change', function(e) {
+    const walletGroup = document.getElementById('walletAddressGroup');
+    if (e.target.value === 'Wallet') {
+      walletGroup.style.display = 'block';
+    } else {
+      walletGroup.style.display = 'none';
+    }
+  });
+  
+  // inisialisasi & tombol
+  window.addEventListener('DOMContentLoaded', () => {
+    loadFromLocal();
+    renderTable();
+    document.getElementById('addAirdropBtn').addEventListener('click', addAirdrop);
+    document.getElementById('resetAllDailyBtn').addEventListener('click', resetAllDailyManual);
+    // pengecekan setiap kali halaman di-load ulang, juga saat ganti hari tetap di render karena ada refreshDailyReset
+    setInterval(() => {
+      // cek jika hari berubah kita refresh
+      const oldRender = () => { refreshDailyReset(); renderTable(); };
+      oldRender();
+    }, 60000); // cek tiap menit, tapi tidak berat
+  });
+  // variabel airds karena di renderTable panggil airds? fix variable naming
+  let airds = airdrops;
+  // override agar referensi selalu terbaru
+  function renderTable() { 
+    airds = airdrops;
+    // ... reuse kode render di atas
+    const tbody = document.getElementById('tableBody');
+    if (!airdrops.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">✨ Belum ada airdrop, tambahkan misi barumu! ✨</td></tr>';
+      updateStats();
+      return;
+    }
+    let html = '';
+    const today = getTodayKey();
+    for (let drop of airdrops) {
+      const statusObj = getDailyStatus(drop);
+      const isCompletedToday = (drop.dailyCompleted && drop.lastVisitDate === today);
+      let displayContact = "";
+      if (drop.method === "Email") displayContact = drop.emailOrWallet || "-";
+      else displayContact = drop.walletRaw || drop.emailOrWallet || "-";
+      const methodIcon = drop.method === "Email" ? "📧" : "🔑";
+      html += `<tr>
+        <td><strong>${escapeHtml(drop.name)}</strong></td>
+        <td><a href="${escapeHtml(drop.link)}" target="_blank" style="color:#f5c542; text-decoration:underline;">${truncate(drop.link, 30)}</a></td>
+        <td>${methodIcon} ${drop.method}</td>
+        <td>${escapeHtml(displayContact)}</td>
+        <td class="task-badge">
+          <button class="daily-btn ${isCompletedToday ? 'completed' : ''}" data-id="${drop.id}">
+            <i class="fas fa-calendar-day"></i> ${isCompletedToday ? "Sudah Claim" : "✅ Daily Task"}
+          </button>
+        </td>
+        <td><span class="status ${statusObj.class}">${statusObj.text}</span></td>
+        <td class="action-icons">
+          <i class="fas fa-edit" data-id="${drop.id}" data-action="edit" title="Edit Airdrop"></i>
+          <i class="fas fa-trash-alt" data-id="${drop.id}" data-action="delete" title="Hapus"></i>
+        </td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+    updateStats();
+    document.querySelectorAll('.daily-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(btn.getAttribute('data-id'));
+        if (btn.classList.contains('completed')) return;
+        completeDailyTask(id);
+      });
+    });
+    document.querySelectorAll('.action-icons i').forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        const id = Number(icon.getAttribute('data-id'));
+        const action = icon.getAttribute('data-action');
+        if (action === 'delete') deleteAirdrop(id);
+        else if (action === 'edit') editAirdrop(id);
+      });
+    });
+  }
+  // override functions agar konsisten
+  window.completeDailyTask = completeDailyTask;
+  window.deleteAirdrop = deleteAirdrop;
+  window.editAirdrop = editAirdrop;
+  window.renderTable = renderTable;
+  renderTable();
+</script>
+</body>
+</html>
